@@ -1,41 +1,52 @@
-# Kiln — Context
+# Kiln — Project Context
 
-> Only decisions the project owner has actually made go here. Everything else stays an open question until it's decided.
+> Read this first. It is short on purpose. If something is unclear, ask. Do not invent scope. Full vision: `specs/VISION.md`.
 
-## 1. Purpose
-- Learning project to get into **AI infrastructure**.
-- A **benchmark project**: results should be measurable and worth writing up.
-- **Don't abstract away important learning layers.** Build them yourself where that teaches something and makes the project better.
+## What this is
+A **durable AI coding harness**. Give it a repo and a task. It runs an AI agent inside an isolated sandbox that analyses the repo, writes code, runs tests, and returns a patch. Runs survive crashes of the orchestrator, a worker or a container: they resume, with nothing lost or duplicated.
 
-## 2. What Kiln is (in progress)
-A cloud-native AI coding harness. *The idea itself is still being formed. See §5.*
+- **Two cores:** durability (journal + replay, leases, idempotency, recovery) and harness quality (tools, edit format, context, self-verification).
+- **Constraints:** $0, runs on the owner's laptop (Mac, 24 GB RAM).
+- **Stack:** Go (orchestrator, worker, harness), Postgres, Docker, Ollama (local LLM); React UI last.
 
-## 3. Decisions made
+## Project series (separate projects)
+1. **Kiln**: durable agent runtime + harness (this repo).
+2. **Rollout and verification runner**: runs agents on many tasks via Kiln and verifies them with hidden tests.
+3. **KV-cache-aware inference router**: a proxy that routes model calls by prompt prefix.
 
-| # | Decision |
-|---|---|
-| D1 | Interfaces: **CLI** + **web UI** (agent outputs, traces, etc.) |
-| D2 | Differentiators: **ablation lab** (benchmark harness design choices against each other) + **time-travel sessions** (snapshot, fork, replay runs) |
-| D3 | Core language: **Go** |
+**Owner:** 3rd-year CS student , new to AI infra and distributed systems.
 
-## 4. Goals stated by the owner
-- Orchestrate **100+ concurrent agents** in **isolated cloud sandboxes**.
-- **Autonomous execution loop**: repo analysis → code generation → testing → patch delivery.
-- **Environment startup under 5 s** (e.g. prebuilt images, repo caching).
-- **React control plane** streaming live execution traces, agent reasoning, terminal output and generated changes.
+## The real goal
+**Learning first.** I want to get into the AI infra / distributed systems / backend lane by building a series of projects. This is project #1.
 
-## 5. Open questions (to work through, one topic at a time)
+Success means: I understand every layer and can explain it, there is a working demo, and the numbers are measured. It does not mean users, a hosted product, or polish.
 
-| # | Topic | Question | Status |
-|---|---|---|---|
-| 0 | Idea | What exactly are we building, for whom, and what's the smallest first version? | in progress |
-| 1 | Agent loop | Loop shape, stop conditions, error handling | in progress |
-| 2 | Tools | Which tools, and how file editing works | open |
-| 3 | Sandbox isolation | Containers vs gVisor vs microVMs | open |
-| 4 | Loop placement | Agent loop inside or outside the sandbox? | open |
-| 5 | Fast startup | Images, caches, warm pools, snapshots | open |
-| 6 | Orchestration | Kubernetes vs Nomad vs custom | open |
-| 7 | State & events | DB rows vs event log vs both | open |
-| 8 | Streaming to UI | Polling vs SSE vs WebSockets | open |
-| 9 | Evals | How to measure "better" | open |
-| 10 | Time-travel | Snapshot, fork, replay | open |
+## Principles (how we work)
+1. **Learning first.** Understanding beats shipping. Explain concepts as we go.
+2. **Speed over perfection.** Decide fast on cheap, reversible things. Slow down only on costly ones (event schema, stack).
+3. **Dumb version first.** Get the simplest thing working end to end, then build on top, then optimise.
+4. **Don't over-plan, don't over-complicate.** Plan only what is costly and needed to start. Learn and plan as we go.
+5. **Production hardening is the last step.** Not now.
+6. **I keep control.** Fewer automations. Build from first principles.
+
+## Coding principles
+1. **Bare minimum first.** The smallest code that works. No speculative features.
+2. **Build black boxes.** Each module hides its internals behind a small interface so it can be swapped or rewritten.
+3. **Use external vendors where useful.** For non-core pieces (hosting, auth, DB, logging, UI components, the LLM API itself). Build by hand the layers I'm here to learn: agent loop, sandbox lifecycle, event log, queue and concurrency.
+4. **Build vertical slices.** Each slice goes end to end (API → agent → sandbox → events → output), thin but complete. Independent slices can be built in parallel. Avoid building a whole layer before another exists.
+5. **Build deep modules.** A simple interface on the outside, real work on the inside. Few functions, doing a lot.
+6. **Use AI, the internet and real-world data.** Search docs, read open-source code (OpenHands, SWE-agent), and scrape real repos and GitHub issues as test tasks, instead of toy examples.
+
+## Working agreement for Claude Code
+- Before each stage: 3–5 lines on the concept and what we're about to build. Then build the smallest version. Then tell me how to run it.
+- Don't add a dependency, framework, queue or database without saying why and checking with me.
+- Don't abstract until something is used twice. 
+- On the open decisions , show options and trade-offs briefly. Don't pick silently.
+- If I'm over-planning or over-complicating, say so.
+- Claims like "100+ concurrent agents" and "startup under 5s" are targets. They count only when measured (e.g. p95 at N concurrent).
+
+## Status
+- **Done:** vision (`specs/VISION.md`)
+- **Now:** resolving the vision's open questions (LLM, stack, v1 scope, scale target, filesystem recovery)
+- **Next:** requirements
+- Update this section at the end of each stage.
