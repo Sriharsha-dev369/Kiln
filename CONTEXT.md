@@ -46,7 +46,7 @@ Success means: I understand every layer and can explain it, there is a working d
 - Claims like "100+ concurrent agents" and "startup under 5s" are targets. They count only when measured (e.g. p95 at N concurrent).
 
 ## Status
-- **Done:** vision (`specs/VISION.md`)
-- **Now:** resolving the vision's open questions (LLM, stack, v1 scope, scale target, filesystem recovery)
-- **Next:** requirements
+- **Spec set (locked, in order):** VISION ✅ → REQUIREMENTS ✅ → SPIKES → DESIGN + DATA_MODEL → ADRs (as costly decisions arise) → PLAN → build v1
+- **Now:** spikes (`specs/SPIKES.md`)
+- **Next:** design + data model
 - Update this section at the end of each stage.
